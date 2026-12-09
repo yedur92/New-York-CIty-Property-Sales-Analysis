@@ -237,3 +237,8 @@ Future versions of this project could include:
 ## Author
 
 This project was created as part of a data-analysis project focused on real-estate and property-market analytics.
+
+## Project Documentation
+
+- [Software Requirements Specification (SRS)](SRS.md)
+- [New York City Property Sales Analysis Notebook](New-York-CIty-Property-Sales-Analysis.ipynb)
