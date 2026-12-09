@@ -1,5 +1,3 @@
-# New-York-CIty-Property-Sales-Analysis
-Python data-analysis project exploring NYC property sales to identify how borough, property type, building size, and unit count affect sale prices.
 # New York City Property Sales Analysis
 
 This project analyzes recent property-sales data in New York City using Python.  
