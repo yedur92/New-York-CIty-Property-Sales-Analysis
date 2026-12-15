@@ -5,7 +5,7 @@
 **Project Type:** Data Analysis Project  
 **Prepared By:** [Your Name]  
 **Date:** December 2026  
-**Version:** 1.0  
+**Version:** 1.1  
 
 ---
 
@@ -15,7 +15,7 @@
 
 This Software Requirements Specification (SRS) document describes the requirements for the **New York City Property Sales Analysis** project.
 
-The project analyzes recent property-sales data from New York City using Python. It identifies patterns in sale prices and examines how borough, property type, building size, unit count, and time affect property prices.
+The project analyzes recent property-sales data from New York City using Python. It identifies patterns in sale prices and examines how borough, property type, building size, unit count, and time are associated with property prices.
 
 The document is intended for project evaluators, instructors, developers, data analysts, and other stakeholders who need to understand the purpose, scope, and requirements of the project.
 
@@ -75,9 +75,11 @@ The main objectives of the project are:
 
 - To analyze recent property-sales data in New York City
 - To identify patterns in property sale prices
-- To examine how borough and neighborhood affect sale price
+- To examine how borough is associated with sale price
 - To analyze the relationship between property type and sale price
-- To study the effect of building size on sale price
+- To study the relationship between building size and sale price, overall and by borough
+- To compare sales counts and median prices by unit category
+- To examine calendar-month median prices and borough-wise price-band shares
 - To identify the most common property types in the market
 - To calculate and analyze price per square foot
 - To remove invalid records and extreme outliers before analysis
@@ -111,7 +113,7 @@ The project assumes that:
 - The dataset represents recorded property sales over the previous 12-month period
 - Sale price, borough, property type, and building size are important factors in property-price analysis
 - Records with zero or extremely low sale prices may represent non-market transfers rather than genuine sales
-- Extreme price values may distort statistical analysis and should be treated as outliers
+- Extreme price values may influence descriptive statistics; percentile trimming is used for this analysis, but excluded transactions may be genuine
 
 ### 2.6 Constraints
 
@@ -122,6 +124,12 @@ The project has the following constraints:
 - Some columns contain missing values, which may reduce the number of usable records
 - The dataset covers approximately one year of sales, so long-term market trends cannot be fully analyzed
 - The analysis is based on available property characteristics and does not include factors such as property condition, renovation quality, or exact neighborhood amenities
+
+- Only 22,154 of 82,576 original records (26.83%) are retained; exclusions may introduce selection bias.
+- Simplified building-class prefixes may misclassify properties.
+- Property age uses 2026 as a fixed reference year.
+- Monthly aggregation uses month numbers without separating years; it is not a chronological time series.
+- Statistical associations do not establish causation.
 
 ---
 
@@ -138,17 +146,17 @@ The project has the following constraints:
 | FR-05 | The system shall remove columns with excessive missing values, including `EASE-MENT` and `APARTMENT NUMBER`. | High |
 | FR-06 | The system shall remove rows with missing values in important analysis columns. | High |
 | FR-07 | The system shall replace missing values in `ZIP CODE` and `ADDRESS` with `"Unknown"`. | Medium |
-| FR-08 | The system shall identify and remove duplicate rows. | High |
+| FR-08 | The system shall check for duplicate rows and remove them if found (none were detected in the analyzed snapshot). | High |
 | FR-09 | The system shall convert borough codes into borough names. | High |
 | FR-10 | The system shall remove commas and dollar signs from numeric columns before conversion. | High |
 | FR-11 | The system shall convert numeric text columns into integer or numeric data types. | High |
 | FR-12 | The system shall convert the `SALE DATE` column into datetime format. | High |
 | FR-13 | The system shall remove records where sale price is below `$1,000`. | High |
-| FR-14 | The system shall remove records where gross square footage or land square footage is zero. | High |
-| FR-15 | The system shall calculate property age using the year built. | High |
+| FR-14 | The system shall retain only records with positive gross and land square footage. | High |
+| FR-15 | The system shall calculate property age as 2026 minus the year built. | High |
 | FR-16 | The system shall calculate price per square foot using sale price divided by gross square footage. | High |
 | FR-17 | The system shall classify properties into unit categories based on total units. | Medium |
-| FR-18 | The system shall classify properties into property types using building-class codes. | High |
+| FR-18 | The system shall classify properties into property types using prefixes of `BUILDING CLASS AT PRESENT`. | High |
 | FR-19 | The system shall create sale-year and sale-month columns from the sale date. | Medium |
 | FR-20 | The system shall identify and remove extreme sale-price outliers using the 1st and 99th percentiles. | High |
 | FR-21 | The system shall display summary statistics for sale price and price per square foot. | High |
@@ -158,14 +166,25 @@ The project has the following constraints:
 | FR-25 | The system shall generate a violin plot showing the distribution of price per square foot. | Medium |
 | FR-26 | The system shall generate a box plot comparing sale prices across boroughs. | High |
 | FR-27 | The system shall generate a bar chart comparing median sale prices by property type. | High |
-| FR-28 | The system shall generate a scatter plot showing the relationship between building size and sale price. | High |
+| FR-28 | The system shall generate a log-log scatter plot of building size and sale price with an OLS trendline. | High |
 | FR-29 | The system shall generate a correlation heatmap for numeric variables. | Medium |
 | FR-30 | The system shall generate a treemap showing sales volume by borough and property type. | Medium |
-| FR-31 | The system shall generate a stacked bar chart showing price bands by borough. | Medium |
+| FR-31 | The system shall generate a 100% stacked bar chart showing price-band shares by borough. | Medium |
 | FR-32 | The system shall calculate the median sale price for each borough. | High |
 | FR-33 | The system shall calculate the median sale price for each property type. | High |
 | FR-34 | The system shall calculate correlation values between sale price and numeric variables. | Medium |
 | FR-35 | The system shall present insights and conclusions based on the analysis. | High |
+| FR-36 | The system shall trim whitespace from column names and selected text columns. | High |
+| FR-37 | The system shall reset the DataFrame index after outlier removal. | Medium |
+| FR-38 | The system shall generate a bar chart showing sales count by unit category. | High |
+| FR-39 | The system shall calculate and visualize median sale prices by unit category. | High |
+| FR-40 | The system shall generate a line chart of median sale prices grouped by calendar month. | High |
+| FR-41 | The system shall calculate overall Pearson correlation and R-squared for log-transformed gross square footage and sale price. | High |
+| FR-42 | The system shall generate a combined log-log scatter plot with separate OLS trendlines by borough. | High |
+| FR-43 | The system shall calculate Pearson correlation and R-squared separately for each borough using log-transformed values. | High |
+| FR-44 | The system shall classify sale prices into four predefined price bands. | Medium |
+| FR-45 | The system shall calculate the percentage share of each price band within each borough. | Medium |
+| FR-46 | The system shall provide written interpretations and supporting statistical summaries where applicable. | High |
 
 ### 3.2 Non-Functional Requirements
 
@@ -209,8 +228,7 @@ The project uses the following Python libraries:
 | Matplotlib | Static charts and visualizations |
 | Seaborn | Statistical visualizations |
 | Plotly Express | Interactive visualizations |
-| Plotly Graph Objects | Advanced interactive visualizations |
-| SciPy | Statistical calculations and regression analysis |
+| Statsmodels | OLS regression trendlines through Plotly Express |
 
 ### 4.3 Data Interfaces
 
@@ -221,7 +239,7 @@ The project uses the following dataset:
 | Dataset Name | NYC Citywide Rolling Calendar Sales |
 | Source | New York City Department of Finance / NYC Open Data |
 | File Format | CSV |
-| Original Rows | Approximately 82,600 |
+| Original Rows | 82,576 |
 | Original Columns | 21 |
 | Data Period | Previous 12 months of recorded property sales |
 
@@ -250,11 +268,13 @@ The system shall perform the following data-cleaning steps:
 
 - Remove the `EASE-MENT` column because it has 100% missing values
 - Remove the `APARTMENT NUMBER` column because it has approximately 75% missing values
-- Remove rows with missing values in important analysis columns
+- Remove rows with missing values in `SALE PRICE`, `GROSS SQUARE FEET`, `LAND SQUARE FEET`, `YEAR BUILT`, `BOROUGH`, and `BUILDING CLASS CATEGORY`
 - Fill missing `ZIP CODE` and `ADDRESS` values with `"Unknown"`
-- Remove duplicate records
+- Check for duplicate records and remove them if found (none were detected)
 - Remove records with sale price below `$1,000`
-- Remove records with zero gross square footage or zero land square footage
+- Retain records with positive gross and land square footage
+- Trim whitespace and remove commas and dollar signs from selected numeric fields before conversion
+- Reset the index after outlier removal
 - Remove extreme sale-price outliers using the 1st and 99th percentile method
 
 ### 5.2 Data Transformation Requirements
@@ -264,13 +284,15 @@ The system shall perform the following transformations:
 - Convert borough codes into borough names
 - Convert numeric text columns into numeric data types
 - Convert sale dates into datetime format
-- Create property age
-- Create price per square foot
-- Create unit category
-- Create property type
-- Create sale year
-- Create sale month
-- Create price bands for analysis
+| Derived Feature | Definition |
+|---|---|
+| `PROPERTY AGE` | 2026 minus `YEAR BUILT` |
+| `PRICE PER SQFT` | Sale price divided by gross square footage |
+| `UNIT CATEGORY` | No Units, 1–2 Units, 3–10 Units, More than 10 Units |
+| `PROPERTY TYPE` | Simplified classification by building-class prefix |
+| `SALE YEAR` | Year extracted from sale date |
+| `SALE MONTH` | Month number extracted from sale date |
+| `PRICE BAND` | Created during EDA using `pd.cut()` with right-inclusive boundaries: up to $500,000; above $500,000 to $1 million; above $1 million to $2 million; above $2 million |
 
 ### 5.3 Data Quality Requirements
 
@@ -278,12 +300,12 @@ The final dataset used for analysis shall:
 
 - Contain valid sale prices
 - Contain valid gross and land square footage
-- Contain valid year-built values
+- Contain non-missing year-built values (minimum and maximum inspected)
 - Contain no missing values in major analysis columns
 - Contain no duplicate rows
 - Exclude extreme sale-price outliers
 
-After cleaning and outlier removal, the project shall use **22,154 valid property-sales records**.
+For the dataset snapshot used in the notebook, cleaning and outlier removal retained **22,154 property-sales records**. This count may vary for a newer dataset snapshot.
 
 ---
 
@@ -291,34 +313,34 @@ After cleaning and outlier removal, the project shall use **22,154 valid propert
 
 ### 6.1 Univariate Analysis
 
-The system shall analyze individual variables, including:
+The system shall analyze individual variables using the following visualizations:
 
-- Sale price
-- Borough
-- Property type
-- Price per square foot
-- Unit category
-
-The system shall identify the distribution, central value, spread, and frequency of these variables.
+1. Sale price distribution — histogram
+2. Share of sales by borough — donut chart
+3. Property type sales distribution — horizontal bar chart
+4. Price per square foot distribution — violin plot
+5. Sales count by unit category — interactive bar chart
 
 ### 6.2 Bivariate Analysis
 
-The system shall analyze relationships between two variables, including:
+The system shall analyze relationships using:
 
-- Sale price and borough
-- Sale price and property type
-- Gross square footage and sale price
-- Price per square foot and property characteristics
-- Sale price and numeric variables
+6. Sale price by unit category — median-price bar chart
+7. Size vs price with trendline — log-log scatter plot with OLS regression
+8. Sale price over time — calendar-month median-price line chart
+9. Sale price by borough — box plot
+10. Sale price by property type — horizontal median-price bar chart
+11. Borough and property type treemap — sales volume
 
 ### 6.3 Multivariate Analysis
 
-The system shall analyze relationships among three or more variables, including:
+The system shall analyze multiple variables using:
 
-- Borough, property type, and sales volume
-- Borough, price band, and sales share
-- Borough, building size, and sale price
-- Multiple numeric variables using correlation analysis
+12. Correlation heatmap — Pearson correlations between selected numeric variables
+13. Size vs price by borough — combined log-log scatter plot with borough-specific OLS trendlines
+14. Share of sales by price band by borough — 100% stacked bar chart
+
+The system shall report overall and borough-wise correlation and R-squared values for log-transformed size and price. The categorization above follows the notebook's organization.
 
 ---
 
@@ -398,10 +420,66 @@ The system identifies the most common and most expensive property types.
 1. The analyst selects gross square footage and sale price.
 2. The analyst creates a scatter plot using log scales.
 3. The analyst adds trend lines by borough.
-4. The analyst calculates slope and R-squared values.
+4. The analyst calculates Pearson correlation and R-squared values for log-transformed size and price.
 
 **Expected Result:**  
 The system identifies how strongly building size is related to sale price in each borough.
+
+### Use Case 6: Analyze Sales by Unit Category
+
+**Actor:** Data Analyst  
+**Goal:** Compare sales volume and pricing by unit count  
+
+**Main Flow:**
+
+1. The analyst group sales by unit category.
+2. The analyst calculate transaction counts and median sale prices.
+3. The analyst generate and interpret the two bar charts.
+
+**Expected Result:**  
+Sales volume and median prices are compared across unit categories.
+
+### Use Case 7: Analyze Monthly Sale Prices
+
+**Actor:** Data Analyst  
+**Goal:** Compare calendar-month median prices  
+
+**Main Flow:**
+
+1. The analyst extract month numbers from sale dates.
+2. The analyst calculate median sale price for each month number.
+3. The analyst generate a line chart and identify the highest and lowest monthly medians.
+
+**Expected Result:**  
+Calendar-month price patterns are identified without implying a chronological trend.
+
+### Use Case 8: Analyze Price Bands by Borough
+
+**Actor:** Data Analyst  
+**Goal:** Compare price distributions across boroughs  
+
+**Main Flow:**
+
+1. The analyst create four price bands.
+2. The analyst count sales by borough and price band.
+3. The analyst calculate within-borough percentages and generate a 100% stacked bar chart.
+
+**Expected Result:**  
+Price-band shares are compared across boroughs.
+
+### Use Case 9: Analyze Correlation Between Variables
+
+**Actor:** Data Analyst  
+**Goal:** Identify numeric associations  
+
+**Main Flow:**
+
+1. The analyst select numeric property characteristics.
+2. The analyst calculate the Pearson correlation matrix.
+3. The analyst generate and interpret an annotated heatmap.
+
+**Expected Result:**  
+Positive, negative and weak associations are identified without causal claims.
 
 ---
 
@@ -422,6 +500,10 @@ The project shall produce the following outputs:
 - Sales treemap by borough and property type
 - Price-band chart by borough
 - Monthly median sale-price trend chart
+- Sales count by unit category chart
+- Median sale price by unit category chart
+- Borough-wise size-versus-price scatter plot with OLS trendlines
+- Overall and borough-wise log-scale correlation and R-squared statistics
 - Written insights and final conclusion
 
 ---
@@ -438,6 +520,11 @@ The project will be considered successful if:
 - The analysis identifies the most common and most expensive property types.
 - The analysis explains the relationship between building size and sale price.
 - The project presents meaningful insights and a clear final conclusion.
+- All seven derived features and 14 visualizations are generated.
+- Overall and borough-wise log-scale correlation and R-squared values are calculated.
+- Price-band shares total approximately 100% within each borough.
+- Unit-category and calendar-month price patterns are analyzed.
+- Interpretations acknowledge the limitations of the methodology.
 - The notebook can be rerun successfully using the required dataset and libraries.
 
 ---
@@ -465,4 +552,5 @@ Future versions of the project may include:
 - Matplotlib Documentation  
 - Seaborn Documentation  
 - Plotly Documentation  
+- Statsmodels Documentation  
 - IEEE Recommended Practice for Software Requirements Specifications, IEEE Std 830  
